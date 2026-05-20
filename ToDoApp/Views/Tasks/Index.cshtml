@@ -1,0 +1,247 @@
+@model IEnumerable<TaskItem>
+
+@{
+    ViewData["Title"] = "My Workspace";
+}
+
+<div class="container mt-2">
+    <!-- Header Area -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="fw-800 text-dark mb-0" style="letter-spacing: -0.02em;">My Tasks</h1>
+            <p class="text-muted mb-0">Manage your daily goals and productivity</p>
+        </div>
+        <button type="button" class="btn btn-primary shadow-sm px-4 py-2" data-bs-toggle="modal" data-bs-target="#createModal">
+            <i class="fas fa-plus me-2"></i> New Task
+        </button>
+    </div>
+
+    <!-- Stats Mini-Bar -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="card glass-panel border-0 p-3 h-100">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="bg-primary bg-opacity-10 p-2 rounded-3 text-primary">
+                        <i class="fas fa-layer-group"></i>
+                    </div>
+                    <div>
+                        <h5 class="mb-0 fw-bold">@Model.Count()</h5>
+                        <small class="text-muted">Total</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card glass-panel border-0 p-3 h-100">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="bg-warning bg-opacity-10 p-2 rounded-3 text-warning">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div>
+                        <h5 class="mb-0 fw-bold">@Model.Count(t => !t.IsCompleted)</h5>
+                        <small class="text-muted">Pending</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card glass-panel border-0 p-3 h-100">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="bg-success bg-opacity-10 p-2 rounded-3 text-success">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <div>
+                        <h5 class="mb-0 fw-bold">@Model.Count(t => t.IsCompleted)</h5>
+                        <small class="text-muted">Done</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card glass-panel border-0 p-3 h-100">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="bg-danger bg-opacity-10 p-2 rounded-3 text-danger">
+                        <i class="fas fa-fire"></i>
+                    </div>
+                    <div>
+                        <h5 class="mb-0 fw-bold">@Model.Count(t => t.Priority.ToString() == "High")</h5>
+                        <small class="text-muted">Urgent</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filters and Search -->
+    <div class="card border-0 shadow-sm mb-4 overflow-hidden">
+        <div class="card-body p-2">
+            <div class="row align-items-center g-2">
+                <div class="col-md-4">
+                    <div class="nav nav-pills gap-2 px-2">
+                        <a asp-action="Index" asp-route-filter="all" class="nav-link @(ViewBag.CurrentFilter == "all" || ViewBag.CurrentFilter == null ? "active bg-primary" : "text-dark")">All</a>
+                        <a asp-action="Index" asp-route-filter="pending" class="nav-link @(ViewBag.CurrentFilter == "pending" ? "active bg-warning text-dark" : "text-dark")">Pending</a>
+                        <a asp-action="Index" asp-route-filter="completed" class="nav-link @(ViewBag.CurrentFilter == "completed" ? "active bg-success" : "text-dark")">Completed</a>
+                    </div>
+                </div>
+                <div class="col-md-8">
+                    <form asp-action="Index" method="get" class="px-2">
+                        <div class="input-group">
+                            <span class="input-group-text bg-white border-end-0"><i class="fas fa-search text-muted"></i></span>
+                            <input type="text" name="searchString" class="form-control border-start-0" placeholder="Search tasks..." value="@ViewBag.SearchString">
+                            <input type="hidden" name="filter" value="@ViewBag.CurrentFilter" />
+                            <button class="btn btn-primary px-4" type="submit">Search</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Task Grid -->
+    <div class="row g-4">
+        @if (!Model.Any())
+        {
+            <div class="col-12 text-center py-5">
+                <div class="mb-4">
+                    <i class="fas fa-clipboard-list fa-4x text-muted opacity-25"></i>
+                </div>
+                <h4 class="text-muted">No tasks found in this view</h4>
+                <button class="btn btn-outline-primary mt-3" data-bs-toggle="modal" data-bs-target="#createModal">Create Your First Task</button>
+            </div>
+        }
+        else
+        {
+            @foreach (var item in Model)
+            {
+                <div class="col-md-6 col-lg-4">
+                    <div class="card h-100 border-0 shadow-sm task-card @(item.IsCompleted ? "opacity-75" : "")">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                <span class="badge rounded-pill @(item.Priority.ToString() == "High" ? "bg-danger" : (item.Priority.ToString() == "Medium" ? "bg-warning text-dark" : "bg-success"))">
+                                    @item.Priority
+                                </span>
+                                <div class="dropdown">
+                                    <button class="btn btn-link text-muted p-0" data-bs-toggle="dropdown">
+                                        <i class="fas fa-ellipsis-v"></i>
+                                    </button>
+                                    <ul class="dropdown-menu dropdown-menu-end border-0 shadow-sm">
+                                        <li><a class="dropdown-item" asp-action="Details" asp-route-id="@item.Id"><i class="fas fa-eye me-2"></i> View Details</a></li>
+                                        <li><a class="dropdown-item text-warning" asp-action="Edit" asp-route-id="@item.Id"><i class="fas fa-pen me-2"></i> Quick Edit</a></li>
+                                        <li><hr class="dropdown-divider"></li>
+                                        <li><a class="dropdown-item text-danger" asp-action="Delete" asp-route-id="@item.Id"><i class="fas fa-trash me-2"></i> Delete</a></li>
+                                    </ul>
+                                </div>
+                            </div>
+                            
+                            <h5 class="card-title fw-bold mb-2 @(item.IsCompleted ? "text-decoration-line-through text-muted" : "")">
+                                @item.Title
+                            </h5>
+                            
+                            <p class="card-text text-muted small mb-3">
+                                @(string.IsNullOrEmpty(item.Description) ? "No description provided." : (item.Description.Length > 60 ? item.Description.Substring(0, 57) + "..." : item.Description))
+                            </p>
+                            
+                            <div class="d-flex align-items-center gap-3 mt-auto">
+                                <div class="text-muted small">
+                                    <i class="fas fa-calendar-day me-1"></i>
+                                    <span class="@(item.DueDate < DateTime.Now && !item.IsCompleted ? "text-danger fw-bold" : "")">
+                                        @item.DueDate.ToString("MMM dd, yyyy")
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-footer bg-transparent border-0 pt-0 pb-3 px-3">
+                            <div class="form-check form-switch custom-switch">
+                                <input class="form-check-input toggle-complete" type="checkbox" data-id="@item.Id" @(item.IsCompleted ? "checked" : "")>
+                                <label class="form-check-label small text-muted">
+                                    @(item.IsCompleted ? "Mark as Pending" : "Mark as Completed")
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        }
+    </div>
+</div>
+
+<!-- Create Modal -->
+<div class="modal fade" id="createModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title fw-bold">New Task</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4">
+                <form asp-action="Create">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold small">Task Title</label>
+                        <input name="Title" class="form-control" placeholder="What needs to be done?" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold small">Description</label>
+                        <textarea name="Description" class="form-control" rows="3" placeholder="Add some details..."></textarea>
+                    </div>
+                    <div class="row g-3 mb-4">
+                        <div class="col-6">
+                            <label class="form-label fw-bold small">Due Date</label>
+                            <input name="DueDate" type="date" class="form-control" required value="@DateTime.Now.ToString("yyyy-MM-dd")" />
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label fw-bold small">Priority</label>
+                            <select name="Priority" class="form-select">
+                                <option value="High">High</option>
+                                <option value="Medium" selected>Medium</option>
+                                <option value="Low">Low</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary py-2 fw-bold shadow">Save Task</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            $('.toggle-complete').change(function() {
+                var id = $(this).data('id');
+                var $checkbox = $(this);
+                var $label = $checkbox.next('.form-check-label');
+                
+                $.ajax({
+                    url: '@Url.Action("ToggleComplete", "Tasks")',
+                    type: 'POST',
+                    data: { id: id },
+                    success: function(response) {
+                        if (response.success) {
+                            location.reload();
+                        }
+                    },
+                    error: function() {
+                        alert('Error updating task');
+                        $checkbox.prop('checked', !$checkbox.prop('checked'));
+                    }
+                });
+            });
+        });
+    </script>
+}
+
+<style>
+    .fw-800 { font-weight: 800; }
+    .task-card {
+        border-radius: 16px;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .task-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 12px 24px -8px rgba(0,0,0,0.15) !important;
+    }
+</style>
+

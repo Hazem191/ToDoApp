@@ -1,0 +1,127 @@
+@model ToDoApp.Model.TaskItem
+
+@{
+    ViewData["Title"] = "Manage Task";
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-10 col-lg-8">
+            <!-- Breadcrumb-like back button -->
+            <div class="mb-4 d-flex justify-content-between align-items-center">
+                <a asp-action="Index" class="btn btn-link text-decoration-none text-muted p-0">
+                    <i class="fas fa-arrow-left me-2"></i> Back to Workspace
+                </a>
+                <span class="text-muted small">Task ID: #@Model.Id</span>
+            </div>
+
+            <form asp-action="Edit" method="post">
+                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                <input type="hidden" asp-for="Id" />
+                <input type="hidden" asp-for="CreatedAt" />
+
+                <div class="card border-0 shadow-lg overflow-hidden" style="border-radius: 20px;">
+                    <!-- Header with Dynamic Background -->
+                    <div class="p-4 p-md-5 @(Model.IsCompleted ? "bg-success bg-opacity-10" : "bg-primary bg-opacity-10") border-bottom">
+                        <div class="row g-3 align-items-center">
+                            <div class="col-md-8">
+                                <label class="text-uppercase text-muted fw-bold small mb-2 d-block">Task Title</label>
+                                <input asp-for="Title" class="form-control form-control-lg border-0 bg-transparent fw-800 p-0 text-dark" 
+                                       style="font-size: 2.5rem; box-shadow: none;" placeholder="Enter title..." />
+                                <span asp-validation-for="Title" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-4 text-md-end">
+                                <div class="form-check form-switch custom-switch d-inline-block">
+                                    <input asp-for="IsCompleted" class="form-check-input" type="checkbox" id="statusToggle">
+                                    <label class="form-check-label fw-bold" for="statusToggle">
+                                        @(Model.IsCompleted ? "Completed" : "Pending")
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card-body p-4 p-md-5">
+                        <div class="row g-4">
+                            <!-- Description -->
+                            <div class="col-12">
+                                <label class="text-uppercase text-muted fw-bold small mb-2 d-block">Description</label>
+                                <textarea asp-for="Description" class="form-control border-0 bg-light rounded-4 p-4" 
+                                          rows="4" style="line-height: 1.8; resize: none;" placeholder="Describe your task..."></textarea>
+                                <span asp-validation-for="Description" class="text-danger small"></span>
+                            </div>
+
+                            <!-- Priority -->
+                            <div class="col-md-6">
+                                <label class="text-uppercase text-muted fw-bold small mb-2 d-block">Priority Level</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-white border-end-0 rounded-start-4">
+                                        <i class="fas fa-flag text-primary"></i>
+                                    </span>
+                                    <select asp-for="Priority" class="form-select border-start-0 rounded-end-4 bg-white py-3">
+                                        <option value="High">High 🔴</option>
+                                        <option value="Medium">Medium 🟡</option>
+                                        <option value="Low">Low 🟢</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- Due Date -->
+                            <div class="col-md-6">
+                                <label class="text-uppercase text-muted fw-bold small mb-2 d-block">Due Date</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-white border-end-0 rounded-start-4">
+                                        <i class="fas fa-calendar text-primary"></i>
+                                    </span>
+                                    <input asp-for="DueDate" type="date" class="form-control border-start-0 rounded-end-4 bg-white py-3" />
+                                </div>
+                                @if (Model.DueDate < DateTime.Now && !Model.IsCompleted)
+                                {
+                                    <div class="text-danger small mt-1 fw-bold"><i class="fas fa-warning me-1"></i> This task is overdue!</div>
+                                }
+                            </div>
+                        </div>
+
+                        <!-- Info Footer -->
+                        <div class="mt-5 p-3 bg-light rounded-3 d-flex justify-content-between align-items-center">
+                            <span class="text-muted small"><i class="fas fa-info-circle me-1"></i> Created on @Model.CreatedAt.ToString("f")</span>
+                            <div class="d-flex gap-2">
+                                <button type="submit" class="btn btn-primary px-5 py-3 fw-bold rounded-3 shadow">
+                                    <i class="fas fa-save me-2"></i> Save All Changes
+                                </button>
+                                <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger px-4 py-3 rounded-3">
+                                    <i class="fas fa-trash"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+    .fw-800 { font-weight: 800; }
+    .rounded-4 { border-radius: 1rem !important; }
+    .rounded-start-4 { border-top-left-radius: 1rem !important; border-bottom-left-radius: 1rem !important; }
+    .rounded-end-4 { border-top-right-radius: 1rem !important; border-bottom-right-radius: 1rem !important; }
+    
+    input:focus, textarea:focus, select:focus {
+        background-color: white !important;
+        box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1) !important;
+        border-color: rgba(99, 102, 241, 0.5) !important;
+    }
+</style>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <script>
+        $(document).ready(function() {
+            $('#statusToggle').change(function() {
+                var isChecked = $(this).is(':checked');
+                $(this).next('label').text(isChecked ? 'Completed' : 'Pending');
+            });
+        });
+    </script>
+}
